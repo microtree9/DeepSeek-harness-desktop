@@ -23,7 +23,7 @@ This release bundles DeepSeek Harness `0.1.0-rc.6`; the app version follows the
 Releases page.
 
 1. Go to [Releases](../../releases) and download the latest build:
-   **`DeepSeek Harness Desktop Setup 0.1.0.exe`** (NSIS installer) and follow
+   **`DeepSeek.Harness.Desktop.Setup.0.1.0.exe`** (NSIS installer) and follow
    the wizard — it adds a Start Menu shortcut and a desktop icon.
 2. Windows may show a SmartScreen warning because the binaries are not code
    signed. Click **More info → Run anyway**.
