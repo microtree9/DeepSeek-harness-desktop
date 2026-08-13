@@ -1,0 +1,9 @@
+node_modules/
+dist/
+.npm-cache/
+.electron-cache/
+.eb-cache/
+.test-dsh-home/
+*.log
+.DS_Store
+Thumbs.db
