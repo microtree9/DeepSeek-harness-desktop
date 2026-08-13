@@ -1,0 +1,158 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta http-equiv="Content-Security-Policy"
+      content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline';" />
+<title>DeepSeek Harness Desktop</title>
+<style>
+  :root { color-scheme: dark; }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { height: 100%; }
+  body {
+    background: #0b0e14;
+    color: #d7dbe3;
+    font-family: "Segoe UI", system-ui, -apple-system, sans-serif;
+    display: flex; align-items: center; justify-content: center;
+    user-select: none;
+  }
+  .card { width: min(560px, 86vw); text-align: center; }
+  .mark {
+    width: 64px; height: 64px; margin: 0 auto 22px;
+    border-radius: 14px; background: #141a26;
+    display: flex; align-items: center; justify-content: center;
+  }
+  .mark svg { width: 36px; height: 36px; }
+  h1 { font-size: 22px; font-weight: 600; letter-spacing: .2px; }
+  .sub { margin-top: 6px; color: #7c8494; font-size: 13px; }
+  .status {
+    margin-top: 26px; min-height: 52px;
+    display: flex; align-items: center; justify-content: center; gap: 10px;
+    color: #aeb6c4; font-size: 13.5px;
+  }
+  .spinner {
+    width: 16px; height: 16px; border-radius: 50%;
+    border: 2px solid #2a3342; border-top-color: #4d6bfe;
+    animation: spin .8s linear infinite;
+  }
+  @keyframes spin { to { transform: rotate(360deg); } }
+  .error .status { color: #f38ba8; }
+  .error .status .detail { color: #aeb6c4; }
+  .hint {
+    display: none; margin-top: 18px; max-width: 480px; margin-left: auto; margin-right: auto;
+    color: #8a93a5; font-size: 12px; line-height: 1.7; text-align: center;
+    background: #0e1320; border: 1px solid #1e2737; border-radius: 10px; padding: 10px 14px;
+  }
+  .log {
+    display: none; margin-top: 14px; max-height: 220px; overflow: auto;
+    background: #0e1320; border: 1px solid #1e2737; border-radius: 10px;
+    padding: 12px 14px; text-align: left; font-family: Consolas, monospace;
+    font-size: 11.5px; line-height: 1.5; color: #8a93a5; white-space: pre-wrap;
+    user-select: text;
+  }
+  .error .log { display: block; }
+  .actions { display: none; margin-top: 20px; gap: 10px; justify-content: center; }
+  .error .actions { display: flex; }
+  button {
+    background: #1b2433; color: #d7dbe3; border: 1px solid #2a3342;
+    border-radius: 8px; padding: 8px 18px; font-size: 13px; cursor: pointer;
+  }
+  button:hover { background: #232f42; }
+  button.primary { background: #4d6bfe; border-color: #4d6bfe; color: #fff; }
+  button.primary:hover { background: #5d79ff; }
+</style>
+</head>
+<body>
+  <div class="card" id="card">
+    <div class="mark">
+      <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <rect x="3" y="4" width="18" height="4" rx="1.4" fill="#4d6bfe"/>
+        <rect x="3" y="10" width="18" height="4" rx="1.4" fill="#4d6bfe" opacity=".72"/>
+        <rect x="3" y="16" width="18" height="4" rx="1.4" fill="#4d6bfe" opacity=".45"/>
+      </svg>
+    </div>
+    <h1>DeepSeek Harness Desktop</h1>
+    <div class="sub">Community desktop shell for DeepSeek Harness</div>
+    <div class="status" id="status">
+      <span class="spinner" id="spinner"></span>
+      <span id="statusText">Starting&hellip;</span>
+    </div>
+    <div class="hint" id="hint">
+      Taking longer than expected? Your antivirus is likely scanning files one
+      by one &mdash; whitelisting this app's install folder speeds it up a lot.<br>
+      启动比预期慢？多半是安全软件在逐个扫描文件&mdash;&mdash;把本应用的安装目录加入杀软白名单可明显加速。
+    </div>
+    <pre class="log" id="log"></pre>
+    <div class="actions" id="actions">
+      <button class="primary" id="retry">Retry</button>
+      <button id="openLogs">Open logs</button>
+      <button id="quit">Quit</button>
+    </div>
+  </div>
+
+<script>
+(function () {
+  'use strict';
+  var card = document.getElementById('card');
+  var statusEl = document.getElementById('status');
+  var statusText = document.getElementById('statusText');
+  var spinner = document.getElementById('spinner');
+  var hintEl = document.getElementById('hint');
+  var logEl = document.getElementById('log');
+  var actions = document.getElementById('actions');
+
+  var startedAt = Date.now();
+  var hintShown = false;
+
+  // If booting drags on, it's usually antivirus scanning the thousands of
+  // small runtime files one by one. Tell the user instead of leaving them
+  // staring at a spinner.
+  setInterval(function () {
+    if (!hintShown && !card.classList.contains('error') && Date.now() - startedAt > 25000) {
+      hintShown = true;
+      hintEl.style.display = 'block';
+    }
+  }, 2000);
+
+  function setText(text) { statusText.textContent = text; }
+
+  function enterError(failure) {
+    card.classList.add('error');
+    spinner.style.display = 'none';
+    setText('Failed to start: ' + (failure.message || 'unknown error'));
+    logEl.textContent = failure.logTail || '(no log output captured)';
+  }
+
+  document.getElementById('retry').addEventListener('click', function () {
+    card.classList.remove('error');
+    logEl.textContent = '';
+    spinner.style.display = '';
+    hintEl.style.display = 'none';
+    hintShown = false;
+    startedAt = Date.now();
+    setText('Restarting\u2026');
+    if (window.deck) window.deck.retry();
+  });
+  document.getElementById('openLogs').addEventListener('click', function () {
+    if (window.deck) window.deck.openLogs();
+  });
+  document.getElementById('quit').addEventListener('click', function () {
+    if (window.deck) window.deck.quit();
+  });
+
+  if (window.deck) {
+    window.deck.onStatus(function (p) {
+      if (!p) return;
+      if (p.state === 'starting') setText('Starting\u2026');
+      else if (p.state === 'booting') setText('Booting dsh web on port ' + p.port + '\u2026');
+      else if (p.state === 'retry') setText('Retrying (' + p.attempt + ')\u2026');
+      else if (p.state === 'failed') { /* failure screen payload arrives via getFailure */ }
+    });
+    window.deck.getFailure().then(function (f) {
+      if (f) enterError(f);
+    });
+  }
+})();
+</script>
+</body>
+</html>
