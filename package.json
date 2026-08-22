@@ -13,6 +13,10 @@
   },
   "scripts": {
     "start": "electron .",
+    "patch:dir": "node scripts/patch-picker.mjs",
+    "postinstall": "node scripts/patch-picker.mjs",
+    "predist": "node scripts/patch-picker.mjs",
+    "predist:dir": "node scripts/patch-picker.mjs",
     "icons": "node scripts/make-icons.mjs",
     "dist": "electron-builder --win",
     "dist:dir": "electron-builder --win --dir",

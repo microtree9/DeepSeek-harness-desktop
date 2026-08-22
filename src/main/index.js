@@ -1,6 +1,6 @@
 'use strict';
 
-const { app, BrowserWindow, ipcMain, shell } = require('electron');
+const { app, BrowserWindow, dialog, ipcMain, shell } = require('electron');
 const path = require('node:path');
 const fs = require('node:fs');
 const os = require('node:os');
@@ -180,6 +180,23 @@ function registerIpc() {
     if (f && fs.existsSync(f)) shell.showItemInFolder(f);
   });
   ipcMain.handle('deck:quit', () => app.quit());
+
+  // Workspace directory picker for the Harness UI. The official native
+  // (Koffi worker) backend can crash inside a packaged Electron-as-Node host
+  // on Windows, so the Harness client calls this main-process system dialog
+  // through the preload bridge instead.
+  ipcMain.handle('directory-picker:open', async (event) => {
+    if (!mainWindow || mainWindow.isDestroyed()
+      || event.sender !== mainWindow.webContents
+      || event.senderFrame !== mainWindow.webContents.mainFrame) {
+      throw new Error('Directory picker requests are only allowed from the main window');
+    }
+    const result = await dialog.showOpenDialog(mainWindow, {
+      title: '选择工作区目录',
+      properties: ['openDirectory'],
+    });
+    return result.canceled ? null : (result.filePaths[0] ?? null);
+  });
 }
 
 async function bootstrap() {

@@ -17,3 +17,9 @@ contextBridge.exposeInMainWorld('deck', {
   openLogs: () => ipcRenderer.invoke('deck:open-logs'),
   quit: () => ipcRenderer.invoke('deck:quit'),
 });
+
+// Workspace directory picker used by the Harness UI. See the matching
+// `directory-picker:open` handler in the main process.
+contextBridge.exposeInMainWorld('dshDesktopDirectoryPicker', {
+  pick: () => ipcRenderer.invoke('directory-picker:open'),
+});
