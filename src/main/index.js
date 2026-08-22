@@ -139,6 +139,17 @@ function showFailure(err) {
   }
 }
 
+async function loadSplash() {
+  try {
+    // Fully load the splash page before we ever call loadURL, otherwise a
+    // fast dsh boot can abort the in-flight splash navigation (ERR_ABORTED)
+    // and wrongly send the window to the failure screen.
+    await mainWindow.loadFile(SHELL_PAGE);
+  } catch (err) {
+    log.error('splash load failed:', err && err.message ? err.message : err);
+  }
+}
+
 async function run() {
   try {
     const s = await bringUpServer('cold start');
@@ -171,13 +182,13 @@ function registerIpc() {
   ipcMain.handle('deck:quit', () => app.quit());
 }
 
-function bootstrap() {
+async function bootstrap() {
   log.init(path.join(app.getPath('userData'), 'logs'));
   log.info(`DeepSeek Harness Desktop ${app.getVersion()} starting (electron ${process.versions.electron}, node ${process.versions.node})`);
 
   registerIpc();
   mainWindow = createWindow();
-  mainWindow.loadFile(SHELL_PAGE);
+  await loadSplash();
   sendStatus({ state: 'starting' });
   run();
 }
@@ -205,13 +216,13 @@ if (!gotLock) {
     if (process.platform !== 'darwin') app.quit();
   });
 
-  app.on('activate', () => {
+  app.on('activate', async () => {
     if (BrowserWindow.getAllWindows().length === 0) {
       mainWindow = createWindow();
       if (server && server.ready) {
         mainWindow.loadURL(`http://127.0.0.1:${server.port}/`);
       } else {
-        mainWindow.loadFile(SHELL_PAGE);
+        await loadSplash();
         sendStatus({ state: 'starting' });
         run();
       }
