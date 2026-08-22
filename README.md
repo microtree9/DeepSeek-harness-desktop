@@ -20,7 +20,7 @@ npm 或任何环境——官方运行时已捆绑在应用内。
 当前版本内置 DeepSeek Harness `0.1.0-rc.6`，应用本体版本与 Releases 保持一致。
 
 1. 打开 [Releases](../../releases) 页面，下载最新构建：
-   **`DeepSeek.Harness.Desktop.Setup.0.1.0.exe`**（NSIS 安装包），
+   **`DeepSeek.Harness.Desktop.Setup.0.1.1.exe`**（NSIS 安装包），
    按向导完成安装——会创建开始菜单快捷方式与桌面图标。
 2. 由于二进制未做代码签名，Windows 可能弹出 SmartScreen 提示，
    点击 **更多信息 → 仍要运行** 即可。

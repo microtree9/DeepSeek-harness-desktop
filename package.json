@@ -1,7 +1,7 @@
 {
   "name": "deepseek-harness-desktop",
   "productName": "DeepSeek Harness Desktop",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "Unofficial community desktop wrapper for DeepSeek Harness: boots the official dsh web server and hosts it in a native Windows window.",
   "main": "src/main/index.js",
   "author": "deepseek-harness-desktop contributors",
